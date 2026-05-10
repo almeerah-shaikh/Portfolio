@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Almeerah Shaikh — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#050810;
+    --bg2:#0a0f1e;
+    --surface:#101627;
+    --border:#1e2d4a;
+    --accent:#4f8ef7;
+    --accent2:#7c3aed;
+    --accent3:#06d6a0;
+    --text:#e8edf8;
+    --muted:#6b7a9e;
+    --glow:rgba(79,142,247,0.15);
+  }
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk',sans-serif;
+    overflow-x:hidden;
+  }
+
+  /* CANVAS */
+  #bg-canvas{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    z-index:0;pointer-events:none;
+  }
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    padding:1.2rem 2.5rem;
+    display:flex;justify-content:space-between;align-items:center;
+    background:rgba(5,8,16,0.7);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo{
+    font-family:'Syne',sans-serif;
+    font-weight:800;font-size:1.3rem;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  nav ul{list-style:none;display:flex;gap:2rem}
+  nav a{
+    color:var(--muted);text-decoration:none;font-size:.9rem;
+    transition:color .2s;letter-spacing:.04em;
+  }
+  nav a:hover{color:var(--text)}
+
+  /* SECTIONS */
+  section{position:relative;z-index:10}
+
+  /* HERO */
+  #hero{
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;text-align:center;
+    padding:8rem 2rem 4rem;
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:.5rem;
+    border:1px solid var(--border);
+    background:rgba(79,142,247,0.07);
+    border-radius:99px;padding:.4rem 1rem;
+    font-size:.8rem;color:var(--accent);
+    margin-bottom:2rem;letter-spacing:.06em;text-transform:uppercase;
+  }
+  .hero-badge span.dot{
+    width:7px;height:7px;background:var(--accent3);border-radius:50%;
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+  h1.name{
+    font-family:'Syne',sans-serif;
+    font-size:clamp(3rem,8vw,6.5rem);
+    font-weight:800;
+    line-height:1;
+    letter-spacing:-.02em;
+    margin-bottom:1.2rem;
+  }
+  .name .line1{display:block;color:var(--text)}
+  .name .line2{
+    display:block;
+    background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero-tagline{
+    font-size:clamp(.95rem,2vw,1.15rem);
+    color:var(--muted);max-width:550px;line-height:1.7;
+    margin-bottom:2.5rem;
+  }
+  .hero-chips{
+    display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;
+    margin-bottom:3rem;
+  }
+  .chip{
+    border:1px solid var(--border);border-radius:99px;
+    padding:.35rem .9rem;font-size:.8rem;
+    background:var(--surface);color:var(--muted);
+    transition:all .2s;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .hero-cta{
+    display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;
+  }
+  .btn{
+    padding:.75rem 2rem;border-radius:8px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:.95rem;font-weight:500;
+    cursor:pointer;transition:all .25s;
+    text-decoration:none;
+  }
+  .btn-primary{
+    background:var(--accent);color:#fff;border:none;
+    box-shadow:0 0 30px rgba(79,142,247,.3);
+  }
+  .btn-primary:hover{background:#3a7de8;box-shadow:0 0 40px rgba(79,142,247,.5);transform:translateY(-1px)}
+  .btn-ghost{
+    background:transparent;color:var(--text);
+    border:1px solid var(--border);
+  }
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+
+  /* 3D CARD SCENE */
+  #scene-wrap{
+    position:relative;z-index:10;
+    padding:2rem 2rem 5rem;
+    display:flex;justify-content:center;
+  }
+  .profile-3d-card{
+    width:260px;height:340px;
+    perspective:900px;
+    cursor:pointer;
+  }
+  .card-inner{
+    width:100%;height:100%;
+    transform-style:preserve-3d;
+    transition:transform .6s cubic-bezier(.23,1.32,.32,1);
+    border-radius:20px;
+    position:relative;
+  }
+  .profile-3d-card:hover .card-inner{
+    transform:rotateY(12deg) rotateX(-6deg) translateZ(20px);
+  }
+  .card-face{
+    position:absolute;inset:0;
+    background:linear-gradient(145deg,var(--surface),var(--bg2));
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:2rem;
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:center;
+    backface-visibility:hidden;
+    box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 0 1px var(--border) inset;
+  }
+  .avatar{
+    width:90px;height:90px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;
+    color:#fff;margin-bottom:1rem;
+    position:relative;
+  }
+  .avatar::after{
+    content:'';position:absolute;inset:-4px;
+    border-radius:50%;border:2px solid transparent;
+    background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3)) border-box;
+    -webkit-mask:linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:destination-out;mask-composite:exclude;
+    animation:spin 4s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .card-name{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.3rem}
+  .card-role{font-size:.8rem;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+  .card-stats{
+    display:grid;grid-template-columns:1fr 1fr 1fr;
+    gap:.5rem;margin-top:1.5rem;width:100%;
+  }
+  .stat{
+    background:rgba(255,255,255,.04);border-radius:8px;
+    padding:.6rem .4rem;text-align:center;border:1px solid var(--border);
+  }
+  .stat-num{font-weight:700;font-size:1rem;color:var(--accent)}
+  .stat-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .card-glow{
+    position:absolute;inset:-1px;border-radius:21px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    opacity:.12;filter:blur(0);z-index:-1;
+    transition:opacity .3s;
+  }
+  .profile-3d-card:hover .card-glow{opacity:.22}
+
+  /* ABOUT */
+  #about{
+    padding:6rem 2rem;
+    max-width:1100px;margin:0 auto;
+  }
+  .section-eyebrow{
+    font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:1rem;
+    display:flex;align-items:center;gap:.6rem;
+  }
+  .section-eyebrow::before{content:'';width:30px;height:1px;background:var(--accent)}
+  h2.section-title{
+    font-family:'Syne',sans-serif;font-size:clamp(2rem,4vw,3rem);
+    font-weight:800;margin-bottom:1.5rem;letter-spacing:-.02em;
+  }
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+  .about-text{font-size:1rem;color:var(--muted);line-height:1.8}
+  .about-text p{margin-bottom:1rem}
+  .skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  .skill-item{
+    display:flex;align-items:center;gap:.7rem;
+    padding:.7rem 1rem;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:8px;font-size:.85rem;
+    transition:all .2s;
+  }
+  .skill-item:hover{border-color:var(--accent);transform:translateX(4px)}
+  .skill-dot{width:6px;height:6px;border-radius:50%;background:var(--accent3);flex-shrink:0}
+
+  /* PROJECTS */
+  #projects{
+    padding:6rem 2rem;
+    max-width:1200px;margin:0 auto;
+  }
+  .projects-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:1.5rem;
+    margin-top:3rem;
+  }
+  .project-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:1.8rem;
+    transition:all .3s;
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .project-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transform:scaleX(0);transform-origin:left;
+    transition:transform .3s;
+  }
+  .project-card:hover{
+    border-color:rgba(79,142,247,.4);
+    transform:translateY(-4px);
+    box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 30px rgba(79,142,247,.08);
+  }
+  .project-card:hover::before{transform:scaleX(1)}
+  .project-header{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    margin-bottom:1rem;
+  }
+  .project-icon{
+    width:42px;height:42px;border-radius:10px;
+    background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;
+  }
+  .project-stars{
+    display:flex;align-items:center;gap:.3rem;
+    font-size:.75rem;color:var(--muted);
+  }
+  .star{color:#f0c040}
+  h3.project-title{
+    font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;
+    margin-bottom:.6rem;line-height:1.3;
+  }
+  .project-desc{
+    font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1.2rem;
+  }
+  .project-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+  .tag{
+    font-size:.72rem;padding:.25rem .65rem;border-radius:99px;
+    background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.15);
+    color:var(--accent);letter-spacing:.04em;
+  }
+  .tag.green{
+    background:rgba(6,214,160,.08);border-color:rgba(6,214,160,.2);color:var(--accent3);
+  }
+  .tag.purple{
+    background:rgba(124,58,237,.1);border-color:rgba(124,58,237,.2);color:#a78bfa;
+  }
+  .tag.amber{
+    background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.2);color:#fbbf24;
+  }
+  .project-link{
+    margin-top:1.2rem;
+    display:inline-flex;align-items:center;gap:.4rem;
+    font-size:.82rem;color:var(--accent);text-decoration:none;
+    transition:gap .2s;
+  }
+  .project-link:hover{gap:.7rem}
+  .project-link .arrow{transition:transform .2s}
+  .project-link:hover .arrow{transform:translateX(3px)}
+
+  /* EXPERIENCE TIMELINE */
+  #experience{
+    padding:6rem 2rem;
+    max-width:1100px;margin:0 auto;
+  }
+  .timeline{margin-top:3rem;position:relative;padding-left:2rem}
+  .timeline::before{
+    content:'';position:absolute;left:0;top:0;bottom:0;
+    width:1px;background:var(--border);
+  }
+  .timeline-item{
+    position:relative;padding-left:2rem;padding-bottom:2.5rem;
+  }
+  .timeline-dot{
+    position:absolute;left:-2.4rem;top:.4rem;
+    width:10px;height:10px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 3px rgba(79,142,247,.2);
+  }
+  .timeline-date{font-size:.78rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem}
+  .timeline-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.4rem}
+  .timeline-org{font-size:.85rem;color:var(--accent3);margin-bottom:.6rem}
+  .timeline-desc{font-size:.87rem;color:var(--muted);line-height:1.7}
+
+  /* CONTACT */
+  #contact{
+    padding:6rem 2rem 8rem;
+    max-width:700px;margin:0 auto;text-align:center;
+  }
+  .contact-box{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:20px;padding:3rem;margin-top:3rem;
+    position:relative;overflow:hidden;
+  }
+  .contact-box::before{
+    content:'';position:absolute;top:-60px;right:-60px;
+    width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(79,142,247,.15),transparent 70%);
+  }
+  .contact-links{
+    display:flex;justify-content:center;gap:1rem;
+    flex-wrap:wrap;margin-top:2rem;
+  }
+  .contact-link{
+    display:flex;align-items:center;gap:.5rem;
+    padding:.65rem 1.4rem;border-radius:8px;
+    background:rgba(255,255,255,.04);border:1px solid var(--border);
+    color:var(--text);text-decoration:none;font-size:.9rem;
+    transition:all .2s;
+  }
+  .contact-link:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+  .contact-icon{font-size:1.1rem}
+
+  /* FOOTER */
+  footer{
+    border-top:1px solid var(--border);
+    padding:1.5rem 2rem;
+    text-align:center;
+    font-size:.8rem;color:var(--muted);
+    position:relative;z-index:10;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal{opacity:0;transform:translateY(30px);transition:all .7s cubic-bezier(.16,1,.3,1)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  @media(max-width:768px){
+    .about-grid{grid-template-columns:1fr}
+    nav ul{display:none}
+    .projects-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="logo">AS</div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge"><span class="dot"></span>Available for opportunities</div>
+  <h1 class="name">
+    <span class="line1">Almeerah</span>
+    <span class="line2">Shaikh</span>
+  </h1>
+  <p class="hero-tagline">Electrical Engineering student specializing in Computer Engineering at FAST NUCES Karachi · SEEF Scholar · Building intelligent systems from satellites to full-stack platforms.</p>
+  <div class="hero-chips">
+    <span class="chip">⚡ EE @ FAST NUCES</span>
+    <span class="chip" style="border-color:rgba(6,214,160,.4);color:var(--accent3)">🏆 SEEF Scholar</span>
+    <span class="chip">Embedded Systems</span>
+    <span class="chip">Full-Stack Dev</span>
+    <span class="chip">AI & ML</span>
+    <span class="chip">Signal Processing</span>
+  </div>
+  <div class="hero-cta">
+    <a href="#projects" class="btn btn-primary">View Projects</a>
+    <a href="https://github.com/almeerah-shaikh" target="_blank" class="btn btn-ghost">GitHub ↗</a>
+  </div>
+</section>
+
+<!-- PROFILE 3D CARD -->
+<div id="scene-wrap">
+  <div class="profile-3d-card">
+    <div class="card-inner">
+      <div class="card-face">
+        <div class="avatar">AS</div>
+        <div class="card-name">Almeerah Shaikh</div>
+        <div class="card-role">EE · CS Specialization · FAST NUCES</div>
+        <div class="card-stats">
+          <div class="stat"><div class="stat-num">14</div><div class="stat-label">Repos</div></div>
+          <div class="stat"><div class="stat-num">14★</div><div class="stat-label">Stars</div></div>
+          <div class="stat"><div class="stat-num">6+</div><div class="stat-label">Domains</div></div>
+        </div>
+      </div>
+      <div class="card-glow"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <div class="section-eyebrow">Who I am</div>
+    <h2 class="section-title">Engineer by training,<br/>builder by nature.</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I'm an Electrical Engineering student specializing in Computer Engineering at FAST NUCES Karachi, and a proud <strong style="color:var(--accent3)">SEEF Scholarship</strong> holder. I'm passionate about building end-to-end systems that bridge the gap between hardware and software.</p>
+        <p>From programming microcontrollers in AVR Assembly to designing full-stack Flask applications, I thrive across the full stack of engineering. My work spans satellite engineering (CanSat at SUPARCO), AI-powered career platforms, network infrastructure design, and signal processing.</p>
+        <p>I believe the best engineers are polymaths. Every layer of the stack is an opportunity to learn something new.</p>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-item"><span class="skill-dot"></span>Python & Flask</div>
+        <div class="skill-item"><span class="skill-dot"></span>C / AVR Assembly</div>
+        <div class="skill-item"><span class="skill-dot"></span>React & JavaScript</div>
+        <div class="skill-item"><span class="skill-dot"></span>MATLAB & Simulink</div>
+        <div class="skill-item"><span class="skill-dot"></span>Arduino & ATmega</div>
+        <div class="skill-item"><span class="skill-dot"></span>Cisco Packet Tracer</div>
+        <div class="skill-item"><span class="skill-dot"></span>Proteus / Multisim</div>
+        <div class="skill-item"><span class="skill-dot"></span>Signal Processing</div>
+        <div class="skill-item"><span class="skill-dot"></span>HTML / CSS</div>
+        <div class="skill-item"><span class="skill-dot"></span>Firebase & SQL</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="reveal">
+    <div class="section-eyebrow">What I've built</div>
+    <h2 class="section-title">Featured Projects</h2>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon">🚀</div>
+        <div class="project-stars"><span class="star">★</span> 2</div>
+      </div>
+      <h3 class="project-title">CareerbyAL — AI Career Platform</h3>
+      <p class="project-desc">A premium 3D AI platform for deep CV audits, professional resume generation, and expert career mentoring to help professionals grow faster.</p>
+      <div class="project-tags">
+        <span class="tag">HTML</span>
+        <span class="tag purple">AI</span>
+        <span class="tag green">3D UI</span>
+      </div>
+      <a href="https://github.com/almeerah-shaikh/Career-Service-Management" target="_blank" class="project-link">View on GitHub <span class="arrow">→</span></a>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon">🛰️</div>
+        <div class="project-stars"><span class="star">★</span> 2</div>
+      </div>
+      <h3 class="project-title">CanSat Satellite — SUPARCO</h3>
+      <p class="project-desc">Arduino-based embedded CanSat with Python GUI data visualization, MATLAB ground station integration, and real-time sensor data acquisition.</p>
+      <div class="project-tags">
+        <span class="tag amber">TeX</span>
+        <span class="tag">Arduino</span>
+        <span class="tag green">MATLAB</span>
+        <span class="tag purple">Python</span>
+      </div>
+      <a href="https://github.com/almeerah-shaikh/CanSat-Satellite-SUPARCO" target="_blank" class="project-link">View on GitHub <span class="arrow">→</span></a>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon">🌐</div>
+        <div class="project-stars"><span class="star">★</span> 3</div>
+      </div>
+      <h3 class="project-title">Hexad — Job Aggregation Platform</h3>
+      <p class="project-desc">Full-stack Flask app reinventing job tracking. Combines a private CRUD dashboard with SerpApi Google Jobs integration and async processing.</p>
+      <div class="project-tags">
+        <span class="tag">Flask</span>
+        <span class="tag purple">SerpApi</span>
+        <span class="tag green">CRUD</span>
+        <span class="tag">HTML</span>
+      </div>
+      <a href="https://github.com/almeerah-shaikh/Hexad-A-Full-Stack-Python-Social-Network-Global-Job-Aggregation-Platform" target="_blank" class="project-link">View on GitHub <span class="arrow">→</span></a>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon">📋</div>
+        <div class="project-stars"><span class="star">★</span> 3</div>
+      </div>
+      <h3 class="project-title">Student Attendance System</h3>
+      <p class="project-desc">Python GUI application for teachers to log in, manage students, and mark attendance with secure file-based storage and user authentication.</p>
+      <div class="project-tags">
+        <span class="tag purple">Python</span>
+        <span class="tag green">GUI / Tkinter</span>
+      </div>
+      <a href="https://github.com/almeerah-shaikh/student-attendance-system-gui-based" target="_blank" class="project-link">View on GitHub <span class="arrow">→</span></a>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon">🏛️</div>
+        <div class="project-stars"><span class="star">★</span> 1</div>
+      </div>
+      <h3 class="project-title">Campus Network Design</h3>
+      <p class="project-desc">Cisco Packet Tracer campus network with VLANs, inter-VLAN routing, DHCP, wireless access points, and core DNS/web services. Scalable and secure.</p>
+      <div class="project-tags">
+        <span class="tag">Cisco</span>
+        <span class="tag green">VLAN</span>
+        <span class="tag amber">DHCP</span>
+      </div>
+      <a href="https://github.com/almeerah-shaikh/Campus-Network-Designed-in-Cisco-Packet-Tracer" target="_blank" class="project-link">View on GitHub <span class="arrow">→</span></a>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon">🔒</div>
+        <div class="project-stars"><span class="star">★</span> 1</div>
+      </div>
+      <h3 class="project-title">Microcontroller Security System</h3>
+      <p class="project-desc">Microcontroller-based security system with audit trails, smart home interfaces, and industrial reliability — built in Proteus with Atmel.</p>
+      <div class="project-tags">
+        <span class="tag amber">Assembly</span>
+        <span class="tag">Proteus</span>
+        <span class="tag purple">Atmel</span>
+      </div>
+      <a href="https://github.com/almeerah-shaikh/-Microcontroller-Based-Security-Access-System-using-proteus-and-atmel" target="_blank" class="project-link">View on GitHub <span class="arrow">→</span></a>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon">🌡️</div>
+        <div class="project-stars"><span class="star">★</span> 1</div>
+      </div>
+      <h3 class="project-title">AVR HVAC Monitoring System</h3>
+      <p class="project-desc">ATmega32-based HVAC system reading temperature, humidity, and gas levels, controlling fans and alarms through PWM with real-time serial output.</p>
+      <div class="project-tags">
+        <span class="tag amber">Assembly</span>
+        <span class="tag green">AVR / ATmega32</span>
+        <span class="tag">PWM</span>
+      </div>
+      <a href="https://github.com/almeerah-shaikh/HVAC-System-using-avr-microcontroller" target="_blank" class="project-link">View on GitHub <span class="arrow">→</span></a>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon">🔊</div>
+        <div class="project-stars"><span class="star">★</span> —</div>
+      </div>
+      <h3 class="project-title">Active Noise Cancellation Circuit</h3>
+      <p class="project-desc">Analog ANC circuit in Multisim using op-amp stages for amplification, phase inversion, and summing to generate anti-phase signals eliminating noise.</p>
+      <div class="project-tags">
+        <span class="tag purple">Multisim</span>
+        <span class="tag amber">Analog</span>
+        <span class="tag">Op-Amp</span>
+      </div>
+      <a href="https://github.com/almeerah-shaikh/Active-Noise-Cancellation-Circuit-project" target="_blank" class="project-link">View on GitHub <span class="arrow">→</span></a>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="reveal">
+    <div class="section-eyebrow">Highlights</div>
+    <h2 class="section-title">Journey So Far</h2>
+  </div>
+  <div class="timeline reveal">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2025</div>
+      <div class="timeline-title">CanSat Satellite Project</div>
+      <div class="timeline-org">SUPARCO — Pakistan Space & Upper Atmosphere Research Commission</div>
+      <div class="timeline-desc">Built a fully functional CanSat satellite with Arduino embedded systems, MATLAB ground station integration, and Python-based real-time telemetry visualization. Presented at national level.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2025</div>
+      <div class="timeline-title">CareerbyAL — AI Platform Launch</div>
+      <div class="timeline-org">Independent Project</div>
+      <div class="timeline-desc">Designed and shipped a premium AI career platform featuring 3D UI, CV auditing engine, and automated resume generation — combining frontend creativity with AI integration.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2024–2025</div>
+      <div class="timeline-title">Full-Stack Development</div>
+      <div class="timeline-org">Academic & Self-Directed</div>
+      <div class="timeline-desc">Built Hexad (Flask + SerpApi job platform), Flask-based attendance systems, and React/Firebase chat applications — progressing from backend fundamentals to full-stack proficiency.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2023 — Present</div>
+      <div class="timeline-title">BS Electrical Engineering · Computer Engineering Specialization</div>
+      <div class="timeline-org">FAST NUCES Karachi &nbsp;·&nbsp; 🏆 SEEF Scholarship Holder</div>
+      <div class="timeline-desc">Pursuing a rigorous EE degree with a specialization in Computer Engineering at one of Pakistan's top engineering universities. Awarded the SEEF Scholarship in recognition of academic merit and potential.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <div class="section-eyebrow">Get in touch</div>
+    <h2 class="section-title">Let's Build Something</h2>
+    <div class="contact-box">
+      <p style="color:var(--muted);font-size:1rem;line-height:1.7">Open to internships, collaborations, and interesting engineering challenges. EE student at FAST NUCES Karachi, specializing in Computer Engineering. Whether it's a satellite, a web platform, or something in between — I'm in.</p>
+      <div class="contact-links">
+        <a href="https://github.com/almeerah-shaikh" target="_blank" class="contact-link">
+          <span class="contact-icon">⌥</span> GitHub
+        </a>
+        <a href="mailto:shaikalmirah214@gmail.com" class="contact-link">
+          <span class="contact-icon">✉</span> shaikalmirah214@gmail.com
+        </a>
+        <a href="mailto:k236074@nu.edu.pk" class="contact-link">
+          <span class="contact-icon">🎓</span> k236074@nu.edu.pk
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built with code & curiosity · Almeerah Shaikh © 2025</p>
+</footer>
+
+<script>
+// Three.js particle background
+const canvas = document.getElementById('bg-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 5;
+
+// Particles
+const count = 1800;
+const positions = new Float32Array(count * 3);
+for(let i=0;i<count*3;i++){
+  positions[i] = (Math.random()-0.5)*20;
+}
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+const mat = new THREE.PointsMaterial({color:0x4f8ef7, size:0.025, transparent:true, opacity:0.6});
+const particles = new THREE.Points(geo, mat);
+scene.add(particles);
+
+// Grid lines
+const gridMat = new THREE.LineBasicMaterial({color:0x1e2d4a, transparent:true, opacity:0.3});
+for(let i=-10;i<=10;i+=2){
+  const hg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-10,i,-5),new THREE.Vector3(10,i,-5)]);
+  const vg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(i,-10,-5),new THREE.Vector3(i,10,-5)]);
+  scene.add(new THREE.Line(hg,gridMat));
+  scene.add(new THREE.Line(vg,gridMat));
+}
+
+let mouse = {x:0,y:0};
+document.addEventListener('mousemove',e=>{
+  mouse.x = (e.clientX/window.innerWidth-0.5)*0.3;
+  mouse.y = -(e.clientY/window.innerHeight-0.5)*0.3;
+});
+
+let frame=0;
+function animate(){
+  requestAnimationFrame(animate);
+  frame++;
+  particles.rotation.y += 0.0003;
+  particles.rotation.x += 0.0001;
+  camera.position.x += (mouse.x - camera.position.x)*0.05;
+  camera.position.y += (mouse.y - camera.position.y)*0.05;
+  camera.lookAt(scene.position);
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('visible'), 80*i);
+    }
+  });
+},{threshold:0.1});
+reveals.forEach(r=>obs.observe(r));
+
+// 3D card mouse tilt
+const card3d = document.querySelector('.profile-3d-card');
+const inner = card3d.querySelector('.card-inner');
+card3d.addEventListener('mousemove',e=>{
+  const r = card3d.getBoundingClientRect();
+  const x = (e.clientX-r.left)/r.width-0.5;
+  const y = (e.clientY-r.top)/r.height-0.5;
+  inner.style.transform = `rotateY(${x*25}deg) rotateX(${-y*18}deg) translateZ(20px)`;
+});
+card3d.addEventListener('mouseleave',()=>{
+  inner.style.transform = '';
+});
+</script>
+</body>
+</html>
